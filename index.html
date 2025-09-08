@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriChain - Decentralized Agriculture Supply Chain</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'agri-green': '#4CAF50',
+                        'agri-dark': '#1a202c',
+                        'agri-light': '#f7fafc',
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4a5568;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #718096;
+        }
+    </style>
+     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-agri-light dark:bg-agri-dark text-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+    <!-- Navbar -->
+    <nav class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <svg class="w-8 h-8 text-agri-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                <h1 class="text-2xl font-bold ml-2">AgriChain</h1>
+            </div>
+            <div class="hidden md:flex space-x-6 items-center">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#register" class="nav-link">Register</a>
+                <a href="#dashboard" class="nav-link">Dashboard</a>
+                <a href="#marketplace" class="nav-link">Marketplace</a>
+                <a href="#ledger" class="nav-link">Ledger</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </div>
+            <div class="flex items-center">
+                 <button id="theme-toggle" class="mr-4 p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                    <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 100 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+                </button>
+                <button id="connectWalletBtn" class="bg-agri-green text-white px-4 py-2 rounded-lg hover:bg-green-600 transition duration-300">Connect Wallet</button>
+                <div id="walletInfo" class="hidden ml-4 text-sm">
+                    <span id="walletAddress"></span>
+                </div>
+            </div>
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-gray-800 dark:text-gray-200 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-6 pt-2 pb-4 space-y-2">
+             <a href="#home" class="nav-link block">Home</a>
+             <a href="#register" class="nav-link block">Register</a>
+             <a href="#dashboard" class="nav-link block">Dashboard</a>
+             <a href="#marketplace" class="nav-link block">Marketplace</a>
+             <a href="#ledger" class="nav-link block">Ledger</a>
+             <a href="#contact" class="nav-link block">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-6">
+        <!-- Home Section -->
+        <section id="home" class="section active text-center">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-4xl font-bold mb-4 text-agri-green">Revolutionizing Agriculture with Blockchain</h2>
+                <p class="text-lg mb-8 text-gray-600 dark:text-gray-300">
+                    Bringing transparency, efficiency, and fairness to the agricultural supply chain. From farm to table, every step is recorded on an immutable ledger.
+                </p>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+                        <h3 class="text-2xl font-semibold mb-2">For Farmers</h3>
+                        <p>Get fair prices for your produce by selling directly to consumers. Secure and transparent transactions guaranteed.</p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+                        <h3 class="text-2xl font-semibold mb-2">For Consumers</h3>
+                        <p>Know the origin of your food. Trace products back to the farm and ensure you're getting fresh, quality goods.</p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+                        <h3 class="text-2xl font-semibold mb-2">For Businesses</h3>
+                        <p>Streamline your supply chain with verifiable data. Reduce fraud, improve efficiency, and build trust with your partners.</p>
+                    </div>
+                </div>
+                 <a href="#marketplace" class="nav-link mt-12 inline-block bg-agri-green text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-green-600 transition duration-300">Explore the Marketplace</a>
+            </div>
+        </section>
+
+        <!-- Register Section -->
+        <section id="register" class="section">
+            <div class="max-w-md mx-auto bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold mb-6 text-center">Farmer Registration</h2>
+                <form id="registrationForm">
+                    <div class="mb-4">
+                        <label for="aadhaar" class="block text-sm font-medium mb-2">Aadhaar Card Number</label>
+                        <div class="flex">
+                            <input type="text" id="aadhaar" name="aadhaar" class="w-full px-3 py-2 border rounded-l-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-agri-green" placeholder="xxxx xxxx xxxx" required>
+                            <button type="button" id="sendOtpBtn" class="bg-blue-500 text-white px-4 rounded-r-lg hover:bg-blue-600 transition duration-300 text-sm w-32">Send OTP</button>
+                        </div>
+                    </div>
+                    <div id="otpSection" class="hidden mb-4">
+                        <label for="otp" class="block text-sm font-medium mb-2">Enter OTP</label>
+                        <input type="text" id="otp" name="otp" class="w-full px-3 py-2 border rounded-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-agri-green" placeholder="xxxxxx" required>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-4">Your wallet must be connected to register.</p>
+                    <button type="submit" class="w-full bg-agri-green text-white py-2 px-4 rounded-lg hover:bg-green-600 transition duration-300">Verify & Register</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section">
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Profile Section -->
+                <div class="md:col-span-1 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold mb-4">Farmer Profile</h3>
+                    <div id="profileDetails">
+                        <p class="mb-2"><strong>Status:</strong> <span id="registrationStatus" class="font-mono text-red-500">Not Registered</span></p>
+                        <p class="mb-2"><strong>Aadhaar:</strong> <span id="profileAadhaar" class="font-mono">N/A</span></p>
+                        <p class="mb-2"><strong>Wallet:</strong> <span id="profileWallet" class="font-mono text-sm break-all">Connect Wallet</span></p>
+                    </div>
+                </div>
+                <!-- Add Product Form -->
+                <div class="md:col-span-2 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold mb-4">Add New Product</h3>
+                    <form id="addProductForm">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="productName" class="block text-sm font-medium mb-1">Product Name</label>
+                                <input type="text" id="productName" class="w-full px-3 py-2 border rounded-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600" required>
+                            </div>
+                            <div>
+                                <label for="productCategory" class="block text-sm font-medium mb-1">Category</label>
+                                <select id="productCategory" class="w-full px-3 py-2 border rounded-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600" required>
+                                    <option>Fruits</option>
+                                    <option>Vegetables</option>
+                                    <option>Grains</option>
+                                    <option>Dairy</option>
+                                    <option>Poultry</option>
+                                </select>
+                            </div>
+                             <div>
+                                <label for="productQuantity" class="block text-sm font-medium mb-1">Quantity</label>
+                                <input type="number" id="productQuantity" placeholder="e.g., 100" class="w-full px-3 py-2 border rounded-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600" required>
+                            </div>
+                             <div>
+                                <label for="productUnit" class="block text-sm font-medium mb-1">Unit</label>
+                                <select id="productUnit" class="w-full px-3 py-2 border rounded-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600" required>
+                                    <option>Kg</option>
+                                    <option>Litres</option>
+                                    <option>Dozen</option>
+                                    <option>Piece</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="productPrice" class="block text-sm font-medium mb-1">Price (per unit in ETH)</label>
+                                <div class="flex items-center">
+                                    <input type="number" step="0.0001" id="productPrice" placeholder="e.g., 0.01" class="w-full px-3 py-2 border rounded-l-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-agri-green" required>
+                                    <button type="button" id="suggestPriceBtn" title="Suggest Price with AI" class="bg-yellow-500 text-white px-3 rounded-r-lg hover:bg-yellow-600 transition duration-300 flex items-center justify-center h-[42px] w-[42px]">✨</button>
+                                </div>
+                            </div>
+                             <div>
+                                <label for="productImage" class="block text-sm font-medium mb-1">Product Image</label>
+                                <input type="file" id="productImage" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-agri-green file:text-white hover:file:bg-green-600">
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                             <label for="productDescription" class="block text-sm font-medium mb-1">Description</label>
+                             <div class="relative">
+                                <textarea id="productDescription" rows="3" class="w-full px-3 py-2 border rounded-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600" placeholder="Fresh organic tomatoes from our farm..."></textarea>
+                                <button type="button" id="generateDescBtn" class="absolute bottom-2 right-2 bg-blue-500 text-white px-3 py-1 text-xs rounded-lg hover:bg-blue-600 transition duration-300">✨ Generate</button>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <button type="submit" class="w-full bg-agri-green text-white py-2 px-4 rounded-lg hover:bg-green-600 transition duration-300">Add Product to Ledger</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Marketplace Section -->
+        <section id="marketplace" class="section">
+            <h2 class="text-3xl font-bold mb-6 text-center">Marketplace</h2>
+            <div id="productListings" class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Product cards will be inserted here dynamically -->
+            </div>
+        </section>
+
+        <!-- Ledger Section -->
+        <section id="ledger" class="section">
+            <h2 class="text-3xl font-bold mb-6 text-center">Public Supply Chain Ledger</h2>
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead class="bg-gray-100 dark:bg-gray-700">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Timestamp</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Transaction Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Details</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ledger-body" class="divide-y divide-gray-200 dark:divide-gray-600">
+                           <!-- Ledger entries will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="section">
+            <div class="max-w-xl mx-auto text-center">
+                 <h2 class="text-3xl font-bold mb-6">Contact Us</h2>
+                 <p class="mb-8 text-gray-600 dark:text-gray-300">Have questions or want to partner with us? Reach out!</p>
+                 <form class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg">
+                     <div class="mb-4">
+                         <input type="text" placeholder="Your Name" class="w-full px-4 py-2 border rounded-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600">
+                     </div>
+                     <div class="mb-4">
+                         <input type="email" placeholder="Your Email" class="w-full px-4 py-2 border rounded-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600">
+                     </div>
+                     <div class="mb-4">
+                         <textarea placeholder="Your Message" rows="5" class="w-full px-4 py-2 border rounded-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600"></textarea>
+                     </div>
+                     <button type="submit" class="w-full bg-agri-green text-white py-2 px-4 rounded-lg hover:bg-green-600">Send Message</button>
+                 </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Recipe Modal -->
+    <div id="recipeModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-2xl p-6 w-full max-w-md transform transition-all scale-95 opacity-0" id="recipeModalCard">
+            <div class="flex justify-between items-center mb-4 border-b pb-2 dark:border-gray-600">
+                <h3 id="recipeModalTitle" class="text-xl font-bold text-gray-800 dark:text-gray-100">Recipe Ideas</h3>
+                <button id="closeRecipeModal" class="text-2xl text-gray-500 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white">&times;</button>
+            </div>
+            <div id="recipeModalContent" class="text-gray-700 dark:text-gray-300 max-h-[60vh] overflow-y-auto pr-2">
+                <!-- Recipe content will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-agri-green text-white py-2 px-4 rounded-lg shadow-lg transition-opacity duration-300 opacity-0">
+        <p id="toast-message"></p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- STATE MANAGEMENT ---
+            let accounts = [];
+            let provider;
+            let signer;
+            let farmerData = { registered: false, aadhaar: null };
+            let mockProducts = [];
+            let mockLedger = [];
+
+            // --- UI ELEMENTS ---
+            const connectWalletBtn = document.getElementById('connectWalletBtn');
+            const walletInfo = document.getElementById('walletInfo');
+            const walletAddressEl = document.getElementById('walletAddress');
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const registrationForm = document.getElementById('registrationForm');
+            const addProductForm = document.getElementById('addProductForm');
+            const productListings = document.getElementById('productListings');
+            const ledgerBody = document.getElementById('ledger-body');
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const suggestPriceBtn = document.getElementById('suggestPriceBtn');
+            const generateDescBtn = document.getElementById('generateDescBtn');
+            const recipeModal = document.getElementById('recipeModal');
+            const recipeModalCard = document.getElementById('recipeModalCard');
+            const recipeModalTitle = document.getElementById('recipeModalTitle');
+            const recipeModalContent = document.getElementById('recipeModalContent');
+            const closeRecipeModal = document.getElementById('closeRecipeModal');
+            const sendOtpBtn = document.getElementById('sendOtpBtn');
+            const otpSection = document.getElementById('otpSection');
+            
+            // --- THEME TOGGLE ---
+            const themeToggle = document.getElementById('theme-toggle');
+            const darkIcon = document.getElementById('theme-toggle-dark-icon');
+            const lightIcon = document.getElementById('theme-toggle-light-icon');
+
+            if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                lightIcon.classList.remove('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                darkIcon.classList.remove('hidden');
+            }
+
+            themeToggle.addEventListener('click', () => {
+                darkIcon.classList.toggle('hidden');
+                lightIcon.classList.toggle('hidden');
+                if (localStorage.getItem('color-theme')) {
+                    if (localStorage.getItem('color-theme') === 'light') {
+                        document.documentElement.classList.add('dark');
+                        localStorage.setItem('color-theme', 'dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                        localStorage.setItem('color-theme', 'light');
+                    }
+                } else {
+                    if (document.documentElement.classList.contains('dark')) {
+                        document.documentElement.classList.remove('dark');
+                        localStorage.setItem('color-theme', 'light');
+                    } else {
+                        document.documentElement.classList.add('dark');
+                        localStorage.setItem('color-theme', 'dark');
+                    }
+                }
+            });
+
+
+            // --- NAVIGATION ---
+            const showSection = (id) => {
+                sections.forEach(section => {
+                    if (section.id === id) {
+                        section.classList.add('active');
+                    } else {
+                        section.classList.remove('active');
+                    }
+                });
+            };
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = e.target.getAttribute('href').substring(1);
+                    showSection(targetId);
+                    window.location.hash = targetId;
+                });
+            });
+            
+            const initialHash = window.location.hash.substring(1) || 'home';
+            showSection(initialHash);
+
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+
+            // --- WEB3 / ETHERS.JS LOGIC ---
+            const connectWallet = async () => {
+                if (typeof window.ethereum !== 'undefined') {
+                    try {
+                        provider = new ethers.providers.Web3Provider(window.ethereum);
+                        accounts = await provider.send("eth_requestAccounts", []);
+                        signer = provider.getSigner();
+                        updateWalletUI(accounts[0]);
+                        showToast('Wallet connected successfully!', 'success');
+                    } catch (error) {
+                        console.error("User rejected connection:", error);
+                        showToast('Wallet connection failed.', 'error');
+                    }
+                } else {
+                    showToast('MetaMask is not installed!', 'error');
+                    connectWalletBtn.innerText = 'Install MetaMask';
+                    connectWalletBtn.onclick = () => window.open('https://metamask.io/download/', '_blank');
+                }
+            };
+            
+            const updateWalletUI = (address) => {
+                const shortAddress = `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
+                walletAddressEl.textContent = `Connected: ${shortAddress}`;
+                walletInfo.classList.remove('hidden');
+                connectWalletBtn.classList.add('hidden');
+                document.getElementById('profileWallet').textContent = address;
+            };
+
+            // --- GEMINI API INTEGRATION ---
+            const callGeminiAPI = async (prompt, isJson = false) => {
+                const apiKey = "AIzaSyC2B_n-qshgrjucQvUNjJ3Z94dSG6BE3ls"; // Left empty for the execution environment
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                };
+                
+                if (isJson) {
+                    payload.generationConfig = { responseMimeType: "application/json" };
+                }
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorBody = await response.json();
+                        console.error('API Error:', errorBody);
+                        throw new Error(`API request failed with status ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        return candidate.content.parts[0].text;
+                    } else {
+                        console.error("Invalid API response structure:", result);
+                        throw new Error("No content found in API response.");
+                    }
+                } catch (error) {
+                    console.error('Error calling Gemini API:', error);
+                    showToast('An AI error occurred. Please try again.', 'error');
+                    return null;
+                }
+            };
+
+            const handleSuggestPrice = async () => {
+                const productName = document.getElementById('productName').value;
+                const productCategory = document.getElementById('productCategory').value;
+                if (!productName) {
+                    showToast('Please enter a product name first.', 'error');
+                    return;
+                }
+                
+                const originalButtonContent = suggestPriceBtn.innerHTML;
+                suggestPriceBtn.innerHTML = `<div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>`;
+                suggestPriceBtn.disabled = true;
+
+                const prompt = `Based on a fresh, farm-to-table decentralized marketplace, suggest a fair price in ETH for 1 unit of '${productName}' (Category: ${productCategory}). Provide only the numeric value, for example: 0.015. Do not include any other text or explanation.`;
+                const suggestedPriceText = await callGeminiAPI(prompt);
+
+                if (suggestedPriceText) {
+                    const priceMatch = suggestedPriceText.match(/(\d+\.?\d*)/);
+                    if (priceMatch && priceMatch[0]) {
+                        document.getElementById('productPrice').value = parseFloat(priceMatch[0]);
+                        showToast('Price suggested by AI!', 'success');
+                    } else {
+                        showToast('Could not extract a valid price from AI response.', 'error');
+                    }
+                }
+                suggestPriceBtn.innerHTML = originalButtonContent;
+                suggestPriceBtn.disabled = false;
+            };
+
+            const handleGenerateDescription = async () => {
+                const productName = document.getElementById('productName').value;
+                const quantity = document.getElementById('productQuantity').value;
+                const unit = document.getElementById('productUnit').value;
+                if (!productName || !quantity || !unit) {
+                    showToast('Please fill in Name, Quantity, and Unit first.', 'error');
+                    return;
+                }
+
+                const originalButtonContent = generateDescBtn.innerHTML;
+                generateDescBtn.innerHTML = `Generating...`;
+                generateDescBtn.disabled = true;
+                
+                const prompt = `Write a short, appealing product description for a farmer selling a product on a decentralized marketplace. The product is: ${productName}. Quantity available: ${quantity} ${unit}. Make it sound fresh, organic, and trustworthy. Keep it under 50 words.`;
+                const description = await callGeminiAPI(prompt);
+
+                if (description) {
+                    document.getElementById('productDescription').value = description;
+                    showToast('Description generated by AI!', 'success');
+                }
+                generateDescBtn.innerHTML = originalButtonContent;
+                generateDescBtn.disabled = false;
+            };
+
+            const handleGetRecipes = async (productName) => {
+                showRecipeModal(`Recipe Ideas for ${productName}`);
+
+                const prompt = `Provide 3 simple and delicious recipe ideas for '${productName}'. For each recipe, include a "name", a short "description", and a list of key "ingredients" (as an array of strings). Format the response as a JSON array of objects.`;
+                const recipesJson = await callGeminiAPI(prompt, true);
+
+                if (recipesJson) {
+                    try {
+                        const recipes = JSON.parse(recipesJson);
+                        let contentHtml = '';
+                        if (Array.isArray(recipes)) {
+                             recipes.forEach(recipe => {
+                                contentHtml += `
+                                    <div class="mb-4 p-3 bg-gray-50 dark:bg-gray-700 rounded-md">
+                                        <h4 class="font-bold text-lg text-agri-green">${recipe.name}</h4>
+                                        <p class="text-sm my-1">${recipe.description}</p>
+                                        <p class="text-sm font-semibold mt-2">Ingredients:</p>
+                                        <ul class="list-disc list-inside text-sm">
+                                            ${recipe.ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                `;
+                            });
+                        } else {
+                             contentHtml = `<p>The AI returned an unexpected format. Please try again.</p>`;
+                        }
+                        recipeModalContent.innerHTML = contentHtml;
+                    } catch (e) {
+                        console.error("Failed to parse recipe JSON:", e);
+                        recipeModalContent.innerHTML = `<p>Sorry, we couldn't understand the recipe format from the AI. Please try again.</p>`;
+                    }
+                } else {
+                    recipeModalContent.innerHTML = `<p>Sorry, an error occurred while fetching recipes. Please close this and try again.</p>`;
+                }
+            };
+            
+            // --- APPLICATION LOGIC ---
+            const handleSendOtp = () => {
+                const aadhaar = document.getElementById('aadhaar').value;
+                 if (!/^\d{4}\s\d{4}\s\d{4}$/.test(aadhaar) && !/^\d{12}$/.test(aadhaar)) {
+                   showToast('Please enter a valid 12-digit Aadhaar number.', 'error');
+                   return;
+                }
+                
+                // Mock sending OTP
+                showToast('OTP sent to your registered mobile number.', 'success');
+                otpSection.classList.remove('hidden');
+                document.getElementById('aadhaar').disabled = true;
+                sendOtpBtn.disabled = true;
+                sendOtpBtn.textContent = 'Sent';
+            };
+
+            const handleRegistration = (e) => {
+                e.preventDefault();
+                if (!accounts || accounts.length === 0) {
+                    showToast('Please connect your wallet first.', 'error');
+                    return;
+                }
+
+                if (otpSection.classList.contains('hidden')) {
+                    showToast('Please request an OTP first.', 'error');
+                    return;
+                }
+                
+                const aadhaar = document.getElementById('aadhaar').value;
+                const otp = document.getElementById('otp').value;
+                const mockOtp = "123456"; // Mock OTP for demonstration
+
+                if (otp !== mockOtp) {
+                    showToast('Invalid OTP. Please try again.', 'error');
+                    return;
+                }
+                
+                farmerData = { registered: true, aadhaar: aadhaar };
+                updateDashboard();
+                showToast('Registration successful!', 'success');
+                
+                // Reset the form for next time
+                registrationForm.reset();
+                otpSection.classList.add('hidden');
+                document.getElementById('aadhaar').disabled = false;
+                sendOtpBtn.disabled = false;
+                sendOtpBtn.textContent = 'Send OTP';
+
+                showSection('dashboard');
+            };
+
+            const handleAddProduct = (e) => {
+                e.preventDefault();
+                if (!farmerData.registered) {
+                    showToast('Only registered farmers can add products.', 'error');
+                    return;
+                }
+
+                const newProduct = {
+                    id: mockProducts.length + 1,
+                    farmer: accounts[0],
+                    name: document.getElementById('productName').value,
+                    category: document.getElementById('productCategory').value,
+                    quantity: document.getElementById('productQuantity').value,
+                    unit: document.getElementById('productUnit').value,
+                    price: document.getElementById('productPrice').value,
+                    description: document.getElementById('productDescription').value,
+                    image: 'https://placehold.co/600x400/4CAF50/FFFFFF?text=Produce',
+                    timestamp: new Date().toISOString(),
+                    status: 'Available'
+                };
+                
+                mockProducts.push(newProduct);
+                addLedgerEntry('Product Added', `Farmer ${getShortAddress(accounts[0])} added ${newProduct.quantity} ${newProduct.unit} of ${newProduct.name}.`, 'Added');
+                
+                renderMarketplace();
+                showToast('Product added successfully!', 'success');
+                addProductForm.reset();
+            };
+            
+            const handleBuyProduct = async (productId) => {
+                if (!signer) {
+                    showToast('Please connect your wallet to buy.', 'error');
+                    return;
+                }
+                
+                const product = mockProducts.find(p => p.id === productId);
+                if (!product) return;
+
+                try {
+                    const tx = {
+                        to: product.farmer,
+                        value: ethers.utils.parseEther(product.price)
+                    };
+                    
+                    console.log(`Mock Transaction: Sent ${product.price} ETH to ${product.farmer}`);
+                    product.status = 'Sold';
+                    addLedgerEntry('Product Purchased', `Product #${product.id} (${product.name}) purchased by ${getShortAddress(accounts[0])}.`, 'Purchased');
+                    
+                    renderMarketplace();
+                    showToast(`Successfully purchased ${product.name}!`, 'success');
+
+                } catch (error) {
+                    console.error("Purchase failed:", error);
+                    showToast('Purchase transaction failed.', 'error');
+                }
+            };
+
+            // --- UI RENDERING ---
+            const updateDashboard = () => {
+                if (farmerData.registered) {
+                    document.getElementById('registrationStatus').textContent = 'Registered';
+                    document.getElementById('registrationStatus').className = 'font-mono text-green-500';
+                    document.getElementById('profileAadhaar').textContent = farmerData.aadhaar;
+                }
+            };
+            
+            const renderMarketplace = () => {
+                productListings.innerHTML = '';
+                if(mockProducts.length === 0) {
+                    productListings.innerHTML = `<p class="col-span-full text-center text-gray-500">No products available yet. Check back soon!</p>`;
+                    return;
+                }
+                mockProducts.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden transition-transform transform hover:-translate-y-1';
+                    card.innerHTML = `
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover">
+                        <div class="p-4 flex flex-col h-full">
+                            <h4 class="text-xl font-bold">${product.name}</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">${product.category}</p>
+                            <p class="mb-2"><strong>Qty:</strong> ${product.quantity} ${product.unit}</p>
+                            <p class="text-lg font-semibold text-agri-green mb-2">${product.price} ETH</p>
+                            <p class="text-xs text-gray-400 mb-4">Farmer: ${getShortAddress(product.farmer)}</p>
+                            <div class="mt-auto space-y-2">
+                                ${product.status === 'Available' 
+                                    ? `<button data-id="${product.id}" class="buy-btn w-full bg-agri-green text-white py-2 px-4 rounded-lg hover:bg-green-600">Buy Now</button>`
+                                    : `<button class="w-full bg-gray-500 text-white py-2 px-4 rounded-lg cursor-not-allowed" disabled>Sold Out</button>`
+                                }
+                                <button data-name="${product.name}" class="recipe-btn w-full bg-purple-500 text-white py-2 px-4 rounded-lg hover:bg-purple-600 flex items-center justify-center gap-2">✨ Get Recipe Ideas</button>
+                            </div>
+                        </div>
+                    `;
+                    productListings.appendChild(card);
+                });
+
+                document.querySelectorAll('.buy-btn, .recipe-btn').forEach(button => {
+                    if (button.classList.contains('buy-btn')) {
+                       button.addEventListener('click', (e) => handleBuyProduct(parseInt(e.target.dataset.id)));
+                    }
+                    if (button.classList.contains('recipe-btn')) {
+                        button.addEventListener('click', (e) => handleGetRecipes(e.currentTarget.dataset.name));
+                    }
+                });
+            };
+            
+            const addLedgerEntry = (type, details, status) => {
+                const entry = { timestamp: new Date().toLocaleString(), type, details, status };
+                mockLedger.unshift(entry);
+                renderLedger();
+            };
+
+            const renderLedger = () => {
+                ledgerBody.innerHTML = '';
+                 if(mockLedger.length === 0) {
+                    ledgerBody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-gray-500">No transactions on the ledger yet.</td></tr>`;
+                    return;
+                }
+                mockLedger.forEach(entry => {
+                    const row = document.createElement('tr');
+                    const statusClass = entry.status === 'Added' ? 'text-blue-400' : 'text-green-400';
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">${entry.timestamp}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold">${entry.type}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">${entry.details}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold ${statusClass}">${entry.status}</td>
+                    `;
+                    ledgerBody.appendChild(row);
+                });
+            };
+
+            // --- MODAL LOGIC ---
+            const showRecipeModal = (title) => {
+                recipeModalTitle.textContent = title;
+                recipeModalContent.innerHTML = `<div class="flex justify-center items-center p-8"><div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-agri-green"></div></div>`;
+                recipeModal.classList.remove('hidden');
+                recipeModal.classList.add('flex');
+                setTimeout(() => {
+                    recipeModalCard.classList.remove('scale-95', 'opacity-0');
+                }, 10);
+            };
+
+            const hideRecipeModal = () => {
+                recipeModalCard.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    recipeModal.classList.remove('flex');
+                    recipeModal.classList.add('hidden');
+                }, 200);
+            };
+            
+            // --- UTILITY FUNCTIONS ---
+            const showToast = (message, type = 'success') => {
+                toastMessage.textContent = message;
+                toast.className = `fixed bottom-5 right-5 text-white py-2 px-4 rounded-lg shadow-lg transition-opacity duration-300 opacity-100 ${type === 'success' ? 'bg-agri-green' : 'bg-red-500'}`;
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                }, 3000);
+            };
+
+            const getShortAddress = (address) => `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
+
+            // --- INITIALIZATION ---
+            connectWalletBtn.addEventListener('click', connectWallet);
+            registrationForm.addEventListener('submit', handleRegistration);
+            addProductForm.addEventListener('submit', handleAddProduct);
+            suggestPriceBtn.addEventListener('click', handleSuggestPrice);
+            generateDescBtn.addEventListener('click', handleGenerateDescription);
+            closeRecipeModal.addEventListener('click', hideRecipeModal);
+            recipeModal.addEventListener('click', (e) => { if(e.target === recipeModal) hideRecipeModal(); });
+            sendOtpBtn.addEventListener('click', handleSendOtp);
+
+            renderMarketplace();
+            renderLedger();
+        });
+    </script>
+</body>
+</html>
+
